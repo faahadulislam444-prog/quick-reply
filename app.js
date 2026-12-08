@@ -44,8 +44,13 @@ function db() {
         if (!d.objectStoreNames.contains(PRODUCTS)) d.createObjectStore(PRODUCTS, { keyPath: 'id' });
         if (!d.objectStoreNames.contains(SNIPPETS)) d.createObjectStore(SNIPPETS, { keyPath: 'id' });
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        // নতুন ভার্সন অন্য ট্যাবে খুললে এই ট্যাব কানেকশন ছেড়ে দেবে
+        req.result.onversionchange = () => { req.result.close(); location.reload(); };
+        resolve(req.result);
+      };
       req.onerror = () => reject(req.error);
+      req.onblocked = () => toast('এই সাইটের অন্য ট্যাবগুলো বন্ধ করে রিফ্রেশ দিন', true);
     });
   }
   return dbPromise;
